@@ -108,7 +108,7 @@ const pathSegment: StatusLineSegment = {
       pwd = basename(pwd) || pwd;
     } else {
       // Abbreviate home directory for abbreviated/full modes
-      if (home && pwd.startsWith(home)) {
+      if (home && pwd.startsWith(home) && /^(?:$|[\\/])/.test(pwd.slice(home.length))) {
         pwd = `~${pwd.slice(home.length)}`;
       }
 
