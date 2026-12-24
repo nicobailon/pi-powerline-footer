@@ -264,3 +264,11 @@ test("path segment abbreviates the home directory only at a path boundary", () =
   assert.match(renderFullPath("/home/ann", "/home/ann-backup"), / \/home\/ann-backup$/);
   assert.match(renderFullPath("C:\\Users\\ann", "C:\\Users\\annie"), / C:\\Users\\annie$/);
 });
+
+test("path segment ignores a trailing separator on the home directory", () => {
+  assert.match(renderFullPath("/home/ann/", "/home/ann"), / ~$/);
+  assert.match(renderFullPath("/home/ann/", "/home/ann/project"), / ~\/project$/);
+  assert.match(renderFullPath("C:\\Users\\ann\\", "C:\\Users\\ann\\project"), / ~\\project$/);
+  assert.match(renderFullPath("/", "/"), / ~$/);
+  assert.match(renderFullPath("/", "/etc"), / \/etc$/);
+});
