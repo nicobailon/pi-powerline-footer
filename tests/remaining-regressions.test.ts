@@ -243,3 +243,32 @@ test("unknown context estimates are event-scoped and cleared before compaction",
   assert.match(source, /pi\.on\("session_before_compact", async \(_event, ctx\) => \{\r?\n\s+powerlineCompacting = true;\r?\n\s+currentCtx = ctx;\r?\n\s+isStreaming = false;\r?\n\s+liveAssistantUsage = null;\r?\n\s+approximateContextUsage = null;\r?\n\s+coreContextUsageCache\.reset\(\);/);
   assert.match(source, /pi\.on\("session_compact", async \(event, ctx\) => \{\r?\n\s+powerlineCompacting = false;\r?\n\s+currentCtx = ctx;\r?\n\s+isStreaming = false;\r?\n\s+liveAssistantUsage = null;\r?\n\s+approximateContextUsage = estimateUnknownContextUsage\(ctx\);\r?\n\s+coreContextUsageCache\.reset\(\);/);
 });
+
+function renderFullPath(home: string, cwd: string): string {
+  const originalHome = process.env.HOME;
+  process.env.HOME = home;
+  try {
+    const context = createSegmentContext({ cwd, options: { path: { mode: "full" } } });
+    return stripAnsi(renderSegment("path", context).content);
+  } finally {
+    if (originalHome === undefined) delete process.env.HOME;
+    else process.env.HOME = originalHome;
+  }
+}
+
+test("path segment abbreviates the home directory only at a path boundary", () => {
+  assert.match(renderFullPath("/home/ann", "/home/ann"), / ~$/);
+  assert.match(renderFullPath("/home/ann", "/home/ann/project"), / ~\/project$/);
+  assert.match(renderFullPath("C:\\Users\\ann", "C:\\Users\\ann\\project"), / ~\\project$/);
+  assert.match(renderFullPath("/home/ann", "/home/annie/project"), / \/home\/annie\/project$/);
+  assert.match(renderFullPath("/home/ann", "/home/ann-backup"), / \/home\/ann-backup$/);
+  assert.match(renderFullPath("C:\\Users\\ann", "C:\\Users\\annie"), / C:\\Users\\annie$/);
+});
+
+test("path segment ignores a trailing separator on the home directory", () => {
+  assert.match(renderFullPath("/home/ann/", "/home/ann"), / ~$/);
+  assert.match(renderFullPath("/home/ann/", "/home/ann/project"), / ~\/project$/);
+  assert.match(renderFullPath("C:\\Users\\ann\\", "C:\\Users\\ann\\project"), / ~\\project$/);
+  assert.match(renderFullPath("/", "/"), / ~$/);
+  assert.match(renderFullPath("/", "/etc"), / \/etc$/);
+});

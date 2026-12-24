@@ -101,14 +101,15 @@ const pathSegment: StatusLineSegment = {
     const mode = opts.mode ?? "basename";
 
     let pwd = ctx.shellModeActive && ctx.shellCwd ? ctx.shellCwd : (ctx.cwd ?? process.cwd());
-    const home = process.env.HOME || process.env.USERPROFILE;
+    // A trailing separator would hide the boundary checked below; "/" itself stays.
+    const home = (process.env.HOME || process.env.USERPROFILE)?.replace(/(?<=.)[\\/]+$/, "");
 
     if (mode === "basename") {
       // Just the last directory component (cross-platform)
       pwd = basename(pwd) || pwd;
     } else {
       // Abbreviate home directory for abbreviated/full modes
-      if (home && pwd.startsWith(home)) {
+      if (home && pwd.startsWith(home) && /^(?:$|[\\/])/.test(pwd.slice(home.length))) {
         pwd = `~${pwd.slice(home.length)}`;
       }
 

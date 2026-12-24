@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- **Home directory in the path segment** — A folder whose name only starts with your home directory's name, such as `/home/annie` next to `/home/ann`, is no longer shown as `~ie`. A home directory set with a trailing slash now shows as `~`. Thanks to [@kolinabir](https://github.com/kolinabir) for #278.
+
 ## [0.22.0] - 2026-10-29
 
 ### Highlights
